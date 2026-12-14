@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ lead.name }} · Clearwork admin{% endblock %}
+{% block body %}
+<p><a href="{{ path('admin_leads') }}">← All contacts</a></p>
+<h1>{{ lead.name }} <span class="pill s-{{ lead.status }}">{{ lead.statusLabel }}</span></h1>
+<div class="grid">
+  <div class="card">
+    <dl>
+      <dt>Email</dt><dd><a href="mailto:{{ lead.email }}">{{ lead.email }}</a></dd>
+      <dt>Wants</dt><dd>{{ lead.intentLabel }}</dd>
+      <dt>Company</dt><dd>{{ lead.company ?? '-' }}</dd>
+      <dt>Team size</dt><dd>{{ lead.size ?? '-' }}</dd>
+      <dt>Problem area</dt><dd>{{ lead.area ?? '-' }}</dd>
+      <dt>Message</dt><dd>{{ lead.message ?? '-' }}</dd>
+      <dt>Clicked</dt><dd>{{ lead.source ?? '-' }}</dd>
+      <dt>Received</dt><dd>{{ lead.createdAt|date('M j, Y H:i') }}{% if lead.updatedAt %} · updated {{ lead.updatedAt|date('M j, Y H:i') }}{% endif %}</dd>
+    </dl>
+  </div>
+  <div>
+    <div class="card">
+      {{ form_start(form) }}
+        <p>{{ form_label(form.status) }}{{ form_widget(form.status) }}</p>
+        <p>{{ form_label(form.notes) }}{{ form_widget(form.notes) }}</p>
+        {{ form_rest(form) }}
+        <button class="btn pri" type="submit">Save</button>
+      {{ form_end(form) }}
+    </div>
+    <form method="post" action="{{ path('admin_lead_delete', {id: lead.id}) }}" style="margin-top:16px" onsubmit="return confirm('Delete this contact for good?')">
+      <input type="hidden" name="_token" value="{{ csrf_token('delete-lead-' ~ lead.id) }}">
+      <button class="btn danger" type="submit">Delete contact</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

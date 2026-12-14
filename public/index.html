@@ -282,8 +282,7 @@ footer .logo{color:#fff}
       </ul>
     </div>
 
-    <form id="lead" name="lead" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-      <input type="hidden" name="form-name" value="lead">
+    <form id="lead" name="lead" method="POST" action="/lead" novalidate>
       <input type="hidden" name="source" id="f-source" value="direct">
       <p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <div class="choice" role="radiogroup" aria-label="What would you like?">
@@ -324,7 +323,7 @@ footer .logo{color:#fff}
 {
   // Change the brand name in one place.
   const BRAND = "Clearwork";
-  // On Netlify the form posts to Netlify Forms. In a preview (Claude, a local file) nothing is sent.
+  // On the live site the form posts to submit.php. In a preview (Claude, a local file) nothing is sent.
   const LIVE = !window.claude && /^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent\.com|localhost)$/.test(location.hostname);
 
   for (const el of document.querySelectorAll(".brand")) el.textContent = BRAND;
@@ -360,8 +359,9 @@ footer .logo{color:#fff}
     if (LIVE) {
       send.disabled = true; send.textContent = "Sending…";
       try {
-        const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(form)).toString() });
-        if (!r.ok) throw new Error(r.status);
+        const r = await fetch(form.action, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: new URLSearchParams(new FormData(form)).toString() });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) throw new Error(j.error || r.status);
       } catch (x) {
         err.textContent = "Something went wrong sending your request. Please try again.";
         send.disabled = false; sync(); return;

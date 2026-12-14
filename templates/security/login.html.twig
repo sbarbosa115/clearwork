@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Sign in · Clearwork admin{% endblock %}
+{% block body %}
+<div class="card" style="max-width:380px;margin:10vh auto 0">
+  <h1>Clearwork admin</h1>
+  {% if error %}<div class="err">{{ error.messageKey|trans(error.messageData, 'security') }}</div>{% endif %}
+  <form method="post" action="{{ path('admin_login') }}">
+    <p><label for="username">Username</label><input id="username" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus></p>
+    <p><label for="password">Password</label><input id="password" type="password" name="_password" autocomplete="current-password" required></p>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+    <button class="btn pri" type="submit">Sign in</button>
+  </form>
+</div>
+{% endblock %}

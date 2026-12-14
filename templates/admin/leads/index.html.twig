@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1>Contacts <span class="mut" style="font-weight:400">({{ result.total }})</span></h1>
+
+<nav class="tabs">
+  <a href="{{ path('admin_leads', {q: q}) }}" class="{{ status ? '' : 'on' }}">All</a>
+  {% for key, label in statuses %}
+    <a href="{{ path('admin_leads', {status: key, q: q}) }}" class="{{ status == key ? 'on' : '' }}">{{ label }} · {{ counts[key] }}</a>
+  {% endfor %}
+</nav>
+
+<form class="toolbar" method="get">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, email, company, notes" aria-label="Search">
+  <button class="btn" type="submit">Search</button>
+  {% if q %}<a class="btn" href="{{ path('admin_leads', {status: status}) }}">Clear</a>{% endif %}
+  <a class="btn" style="margin-left:auto" href="{{ path('admin_leads_export', {q: q, status: status}) }}">Export CSV</a>
+</form>
+
+{% if result.items is empty %}
+  <div class="card mut">No contacts{{ q or status ? ' match these filters' : ' yet' }}.</div>
+{% else %}
+<div class="card" style="padding:0;overflow-x:auto">
+<table>
+  <thead><tr><th>Date</th><th>Name</th><th class="hide-sm">Company</th><th class="hide-sm">Type</th><th class="hide-sm">Problem area</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for l in result.items %}
+    <tr>
+      <td class="mut">{{ l.createdAt|date('M j, Y H:i') }}</td>
+      <td><a href="{{ path('admin_lead_show', {id: l.id}) }}"><strong>{{ l.name }}</strong></a><br><span class="mut">{{ l.email }}</span></td>
+      <td class="hide-sm">{{ l.company ?? '' }}{% if l.size %}<br><span class="mut">{{ l.size }}</span>{% endif %}</td>
+      <td class="hide-sm">{{ l.intentLabel }}</td>
+      <td class="hide-sm">{{ l.area ?? '' }}</td>
+      <td><span class="pill s-{{ l.status }}">{{ l.statusLabel }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if result.pages > 1 %}
+<div class="pager">
+  {% if result.page > 1 %}<a class="btn" href="{{ path('admin_leads', {q: q, status: status, page: result.page - 1}) }}">Previous</a>{% endif %}
+  <span class="mut">Page {{ result.page }} of {{ result.pages }}</span>
+  {% if result.page < result.pages %}<a class="btn" href="{{ path('admin_leads', {q: q, status: status, page: result.page + 1}) }}">Next</a>{% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
