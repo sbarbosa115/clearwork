@@ -1,0 +1,11 @@
+# Netlify reads this file automatically when the repo is connected.
+[build]
+  # Plain static site: no build step, just publish the site/ folder.
+  publish = "site"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
