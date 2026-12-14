@@ -1,0 +1,7 @@
+framework:
+    rate_limiter:
+        # Max 5 lead submissions per visitor IP every 10 minutes.
+        lead_submit:
+            policy: sliding_window
+            limit: 5
+            interval: '10 minutes'

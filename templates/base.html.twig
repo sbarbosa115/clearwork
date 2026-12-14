@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Clearwork admin{% endblock %}</title>
+<style>
+:root{--g:#00463c;--ink:#14211e;--mut:#5b6b66;--line:#dfe7e4;--bg:#f6f8f7;--acc:#ff6f59}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--g)}
+header{background:var(--g);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+header a{color:#fff;text-decoration:none;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+main.wrap{padding-block:24px 48px}
+h1{font-size:24px;margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.danger{color:#b42318;border-color:#f3c3bd}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+label{display:block;font-weight:600;margin-bottom:4px}
+.flash{background:#e6f5ec;border:1px solid #b7e1c7;padding:10px 14px;border-radius:8px;margin-bottom:16px}
+.err{background:#fdecea;border:1px solid #f3c3bd;padding:10px 14px;border-radius:8px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#fbfcfc}
+tr:hover td{background:#fafcfb}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#eef2f1}
+.s-new{background:#fff1ee;color:#a2341f}.s-contacted{background:#eaf2ff;color:#1d4ed8}.s-qualified{background:#fff7e0;color:#8a5a00}.s-won{background:#e6f5ec;color:#11683a}.s-lost{background:#eef0f0;color:#5b6b66}
+.mut{color:var(--mut)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.toolbar input{max-width:280px}.toolbar select{max-width:180px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs a{padding:6px 12px;border-radius:99px;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:13px}
+.tabs a.on{background:var(--g);color:#fff;border-color:var(--g)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+dl{display:grid;grid-template-columns:140px 1fr;gap:8px 16px;margin:0}dt{color:var(--mut)}dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.pager{display:flex;gap:8px;align-items:center;margin-top:16px}
+@media (max-width:800px){.grid{grid-template-columns:1fr}.hide-sm{display:none}dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+{% if app.user %}
+<header><div class="wrap"><a href="{{ path('admin_leads') }}">Clearwork · Contacts</a><a href="{{ path('admin_logout') }}">Log out</a></div></header>
+{% endif %}
+<main class="wrap">
+{% for msg in app.flashes('ok') %}<div class="flash">{{ msg }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

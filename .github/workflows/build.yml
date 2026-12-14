@@ -1,0 +1,46 @@
+# Builds a ready-to-upload zip (with vendor/ included) for cPanel hosts that
+# have no Composer. Download it from the run's "Artifacts" section.
+name: Build cPanel package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: ctype, iconv, pdo_mysql
+          tools: composer:v2
+
+      - name: Install production dependencies
+        env:
+          APP_ENV: prod
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      - name: Check the app boots and config is valid
+        env:
+          APP_ENV: prod
+        run: |
+          php bin/console lint:container
+          php bin/console lint:twig templates
+          php bin/console lint:yaml config
+          php bin/console debug:router --env=prod | grep -E 'lead_submit|admin_leads'
+
+      - name: Package
+        run: |
+          rm -rf var/cache var/log
+          zip -qr clearwork-cpanel.zip . -x '.git/*' '.github/*' '.env.local' 'var/*'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: clearwork-cpanel
+          path: clearwork-cpanel.zip
+          retention-days: 30
